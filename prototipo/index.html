@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Órbita, nuestro universo</title>
+<meta name="claude:search" content="Prototipo de un universo digital privado para dos personas: tres planetas personalizables, diario de recuerdos con dos versiones de cada escena, cartas programadas con paloma mensajera, planes y lista de deseos. Estilo nocturno con papel y colores elegidos por cada persona.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Figtree:wght@400;500;700&family=Fraunces:opsz,wght,SOFT@9..144,400..800,100&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Idea: cielo nocturno + recuerdos de papel; dos planetas y uno compartido en el centro */
+  color-scheme:dark;
+  --noche:#111a2d;--noche2:#1a2742;--linea:#ffffff1f;--texto:#f6efe0;--suave:#b9c2d8;
+  --papel:#f4ecd9;--tinta:#1d2438;--yo:#ff9b54;--el:#7fd1c0;--nos:#ffd166;
+  --display:"Fraunces",Georgia,serif;--cuerpo:"Figtree",system-ui,sans-serif;--mano:"Caveat",cursive;
+  --sombra:0 1px 2px #0004,0 8px 16px #0003,0 24px 48px #0003;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--noche);color:var(--texto);font:16px/1.55 var(--cuerpo);min-height:100%;overflow-x:hidden}
+#cielo{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;font-variation-settings:"SOFT" 100}
+h1{font-size:clamp(2.2rem,9vw,4rem);font-weight:700}
+h2{font-size:1.5rem}h3{font-size:1.12rem}
+p.sub{color:var(--suave);max-width:60ch}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--linea);background:#ffffff10;border-radius:999px;padding:10px 16px;min-height:44px;transition:transform .2s,background .2s}
+button:hover{background:#ffffff22}button:active{transform:scale(.95)}
+button.principal{background:var(--nos);color:var(--tinta);border-color:transparent;font-weight:700}
+:focus-visible{outline:3px solid var(--nos);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.quien{display:flex;gap:4px;padding:4px;background:#0006;border-radius:999px}
+.quien button{border:0;background:none;min-height:36px;padding:6px 14px}
+.quien button[aria-pressed=true]{background:var(--c);color:var(--tinta);font-weight:700}
+nav{position:fixed;z-index:5;left:50%;translate:-50% 0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:2px;padding:6px;background:#1a2742e6;backdrop-filter:blur(16px);border:1px solid var(--linea);border-radius:999px;box-shadow:var(--sombra);width:min(440px,calc(100% - 20px))}
+nav a{flex:1;text-align:center;color:var(--suave);text-decoration:none;font-size:.82rem;padding:11px 2px;border-radius:999px}
+nav a[aria-current]{background:var(--texto);color:var(--tinta);font-weight:700}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:20px}
+.caja{grid-column:span 6;background:linear-gradient(160deg,#ffffff14,#ffffff08);border:1px solid var(--linea);border-radius:24px;padding:18px;box-shadow:var(--sombra);min-width:0;animation:sube .5s both}
+@keyframes sube{from{translate:0 14px;opacity:.2}}
+@media(min-width:720px){.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}}
+.papel{background:var(--papel);color:var(--tinta);border:0;rotate:-.6deg}
+.papel .sub{color:#4a5372}.papel button{border-color:#1d243833;background:#1d24380d}.papel button.principal{background:var(--tinta);color:var(--papel)}
+.orbita{position:relative;height:300px;margin-top:12px;perspective:800px}
+.anillo{position:absolute;left:50%;top:50%;width:min(92%,520px);aspect-ratio:2.4;translate:-50% -50%;border:1px dashed #ffffff38;border-radius:50%}
+.planeta{position:absolute;display:grid;place-items:center;align-content:center;border:0;border-radius:50%;color:var(--tinta);font-weight:700;text-decoration:none;text-align:center;background:radial-gradient(circle at 32% 28%,#fff9,transparent 38%),var(--c);box-shadow:inset -14px -16px 30px #0005,0 0 50px color-mix(in srgb,var(--c) 45%,transparent);animation:flota 7s ease-in-out infinite;translate:-50% -50%;font-family:var(--display);line-height:1.1}
+.planeta:hover{scale:1.08}
+@keyframes flota{50%{transform:translateY(-10px)}}
+.contador{font-family:var(--display);font-size:3rem;font-variant-numeric:tabular-nums;color:var(--nos)}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+form{display:grid;gap:10px;margin-top:12px}
+label{display:grid;gap:4px;font-size:.88rem;font-weight:500}
+input,select,textarea{width:100%;background:#0004;border:1px solid var(--linea);border-radius:14px;padding:11px 12px;min-height:44px}
+.papel input,.papel textarea,.papel select{background:#fff8;border-color:#1d243833}
+select option{color:var(--tinta);background:var(--papel)}
+input[type=color]{padding:4px;width:64px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c);font-size:.9rem}
+.recuerdos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:20px}
+.polaroid{background:var(--papel);color:var(--tinta);padding:12px 12px 16px;border-radius:8px;box-shadow:var(--sombra);rotate:-1.2deg;min-width:0;overflow-wrap:anywhere}
+.polaroid:nth-child(even){rotate:1.1deg}
+.polaroid img,.sin-foto{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block}
+.sin-foto{display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,var(--yo),transparent 60%),radial-gradient(circle at 75% 70%,var(--el),transparent 60%),var(--nos);font:700 1.6rem var(--mano);padding:16px;text-align:center}
+.version{border-left:4px solid var(--c);padding-left:10px;margin-top:10px;font:500 1.22rem/1.25 var(--mano)}
+.version b{font:700 .75rem var(--cuerpo);display:block}
+.polaroid button{border-color:#1d243833;font-size:.85rem;margin-top:10px}
+.stickers{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.stickers img{width:84px;height:84px;object-fit:contain}
+.item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
+.papel .item{border-color:#1d243822}
+.item>div:first-child{min-width:0;overflow-wrap:anywhere}
+.hecho{text-decoration:line-through;opacity:.6}
+#aviso{position:fixed;z-index:9;top:calc(14px + env(safe-area-inset-top));left:50%;translate:-50% -160%;background:var(--texto);color:var(--tinta);padding:10px 18px;border-radius:999px;font-weight:700;box-shadow:var(--sombra);transition:translate .4s,visibility .4s;visibility:hidden;width:max-content;max-width:90%;text-align:center}
+#aviso.ver{translate:-50% 0;visibility:visible}
+#paloma{position:fixed;z-index:8;left:-140px;top:45%;width:120px;pointer-events:none}
+#paloma.vuela{animation:vuela 2.2s cubic-bezier(.4,0,.6,1)}
+@keyframes vuela{40%{transform:translate(45vw,-18vh) rotate(-8deg)}100%{transform:translate(calc(100vw + 200px),-40vh)}}
+#paloma .ala{transform-origin:60px 40px;animation:aletea .25s alternate infinite}
+@keyframes aletea{to{transform:scaleY(-.5)}}
+.vacio{color:var(--suave);padding:12px 0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<div id="aviso" role="status" aria-live="polite"></div>
+<svg id="paloma" viewBox="0 0 120 80" aria-hidden="true"><path fill="#f6efe0" d="M10 44q24-6 40 2 14-22 36-20 14 1 18 12l12 4-12 3q-8 24-44 20-24-3-32-12l-22 6 10-12z"/><path class="ala" fill="#b9c2d8" d="M48 42Q56 6 86 6 76 22 76 44z"/><circle cx="92" cy="35" r="2.5" fill="#111a2d"/><rect x="62" y="58" width="24" height="16" rx="2" fill="#ffd166"/><path d="M62 59l12 9 12-9" fill="none" stroke="#1d2438" stroke-width="2"/></svg>
+<main>
+  <header>
+    <strong style="font:700 1.25rem var(--display)">Órbita</strong>
+    <div class="quien" role="group" aria-label="Quién está usando la plataforma">
+      <button data-a="soy" data-q="yo" style="--c:var(--yo)"></button>
+      <button data-a="soy" data-q="el" style="--c:var(--el)"></button>
+    </div>
+  </header>
+  <div id="vista"></div>
+</main>
+<nav aria-label="Secciones">
+  <a href="#inicio">Inicio</a><a href="#recuerdos">Recuerdos</a><a href="#cartas">Cartas</a><a href="#planes">Planes</a><a href="#mundos">Mundos</a>
+</nav>
+<script>
+const KEY='orbita-v1';
+const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const ahoraLocal=m=>{const d=new Date(Date.now()+m*6e4);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const base={soy:'yo',inicio:'',p:{
+  yo:{nombre:'Yo',color:'#ff9b54',gustos:[],stickers:[]},
+  el:{nombre:'Él',color:'#7fd1c0',gustos:['Snoopy'],stickers:[]}},
+ rec:[
+  {id:1,ej:true,titulo:'Nuestro primer abrazo',fecha:'',precision:'olvidada',foto:'',yo:'No sabemos el día exacto, pero sí que pasó.',el:''},
+  {id:2,ej:true,titulo:'La guerra de besos',fecha:'',precision:'olvidada',foto:'',yo:'',el:''}],
+ cartas:[],planes:[]};
+let S=base;
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.p)S={...base,...g}}catch(e){}
+let editar=null;
+const drafts=window.claude?.hot?.data?.drafts||{};
+window.claude?.hot?.snapshot?.(()=>({drafts}));
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){avisar('No hay espacio: prueba con una foto más pequeña')}};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+let tAviso;
+function avisar(t){const a=$('#aviso');a.textContent=t;a.classList.add('ver');clearTimeout(tAviso);tAviso=setTimeout(()=>a.classList.remove('ver'),3000)}
+function volar(){const p=$('#paloma');p.classList.remove('vuela');void p.getBoundingClientRect();p.classList.add('vuela')}
+const nom=q=>esc(S.p[q].nombre);
+const fecha=f=>new Date(f.length<11?f+'T12:00':f).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
+const cuando=r=>!r.fecha?'No recordamos cuándo':(r.precision==='aprox'?'Más o menos el ':'')+fecha(r.fecha);
+
+function polaroid(r){
+  const v=q=>r[q]?`<div class="version" style="--c:var(--${q})"><b>Así lo vivió ${nom(q)}</b>${esc(r[q])}</div>`:'';
+  return `<article class="polaroid">${r.foto?`<img src="${esc(r.foto)}" alt="${esc(r.titulo)}">`:`<div class="sin-foto">${esc(r.titulo)}</div>`}
+  <h3 style="margin-top:10px">${esc(r.titulo)}</h3><small>${cuando(r)}${r.ej?' (ejemplo)':''}</small>${v('yo')}${v('el')}
+  <div class="fila"><button data-a="editarRec" data-id="${r.id}">${r[S.soy]?'Editar':'Contar mi versión'}</button></div></article>`;
+}
+const vistas={
+inicio(){
+  const dias=S.inicio?Math.floor((new Date(hoy())-new Date(S.inicio))/864e5):null;
+  const r=S.rec.length?S.rec[Math.floor(Math.random()*S.rec.length)]:null;
+  const prox=S.planes.filter(p=>p.fecha>=hoy()&&!p.hecho).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];
+  const llegadas=S.cartas.filter(c=>c.para===S.soy&&c.entrega<=ahoraLocal(0)&&!c.leida).length;
+  return `<h1>Nuestro pequeño universo</h1><p class="sub">Toca un planeta para visitarlo. El del centro es de los dos.</p>
+  <div class="orbita"><div class="anillo"></div>
+   <a class="planeta" href="#mundos" style="--c:var(--yo);left:17%;top:36%;width:96px;height:96px">${nom('yo')}</a>
+   <a class="planeta" href="#recuerdos" style="--c:var(--nos);left:50%;top:52%;width:138px;height:138px;animation-delay:-2s;font-size:1.25rem">Nosotros</a>
+   <a class="planeta" href="#mundos" style="--c:var(--el);left:83%;top:70%;width:96px;height:96px;animation-delay:-4s">${nom('el')}</a></div>
+  <div class="bento">
+   <section class="caja c2"><h3>Juntos</h3>${dias===null?'<p class="sub">¿Desde qué día?</p>':`<div class="contador">${dias}</div><p class="sub">días</p>`}<label>Fecha de inicio<input type="date" id="inicio" max="${hoy()}" value="${esc(S.inicio)}"></label></section>
+   <section class="caja papel c4"><h3>Sorpresa de hoy</h3>${r?`<p style="font:700 1.9rem var(--mano)">${esc(r.titulo)}</p><p class="sub">${cuando(r)}</p><a href="#recuerdos" style="color:inherit;font-weight:700">Abrir recuerdo</a>`:'<p class="sub">Aún no hay recuerdos.</p>'}</section>
+   <section class="caja c3"><h3>Para ${nom(S.soy)}</h3><p class="sub">${llegadas?`Llegaron ${llegadas} cartas sin abrir.`:'Nada nuevo en el buzón.'}</p><div class="fila" style="margin-top:12px"><button data-a="mimo" data-t="un beso">Mandar beso</button><button data-a="mimo" data-t="un abrazo">Mandar abrazo</button></div></section>
+   <section class="caja c3"><h3>Lo próximo</h3><p class="sub">${prox?`${esc(prox.titulo)}, ${fecha(prox.fecha)}`:'Todavía no hay planes. <a href="#planes" style="color:var(--nos)">Crear uno</a>'}</p></section>
+  </div>`;
+},
+recuerdos(){
+  const e=S.rec.find(r=>r.id===editar)||{};
+  return `<h1>Lo que no queremos olvidar</h1><p class="sub">Cada quien cuenta la escena desde su lado. Si no recuerdan la fecha, también vale.</p>
+  <section class="caja papel" style="margin-top:20px"><h2>${e.id?'Tu versión de esta escena':'Nuevo recuerdo'}</h2>
+  <form data-f="rec"><label>Título<input id="r-titulo" required maxlength="80" value="${esc(e.titulo)}" placeholder="El día que nos agarramos de la mano"></label>
+  <label>¿Sabes cuándo fue?<select id="r-prec">${[['exacta','Sí, la fecha exacta'],['aprox','Más o menos'],['olvidada','No me acuerdo']].map(([v,t])=>`<option value="${v}"${e.precision===v?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label>Fecha<input type="date" id="r-fecha" value="${esc(e.fecha)}"></label>
+  <label>Cómo lo viví (${nom(S.soy)})<textarea id="r-texto" rows="3" maxlength="600">${esc(e[S.soy])}</textarea></label>
+  <label>Foto (opcional)<input type="file" id="r-foto" accept="image/*"></label>
+  <div class="fila"><button class="principal">Guardar recuerdo</button>${e.id?'<button type="button" data-a="cancelar">Cancelar</button><button type="button" data-a="borrar" data-l="rec" data-id="'+e.id+'">Borrar</button>':''}</div></form></section>
+  <div class="recuerdos">${[...S.rec].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).map(polaroid).join('')}</div>`;
+},
+cartas(){
+  const e=S.cartas.find(c=>c.id===editar)||{}, otro=S.soy==='yo'?'el':'yo', ahora=ahoraLocal(0);
+  const mias=S.cartas.filter(c=>c.de===S.soy), buzon=S.cartas.filter(c=>c.para===S.soy&&c.entrega<=ahora);
+  return `<h1>Correo de paloma</h1><p class="sub">Escribe hoy y elige cuándo lo descubre ${nom(otro)}.</p><div class="bento">
+  <section class="caja papel c3"><h2>${e.id?'Cambiar carta':'Escribir carta'}</h2><form data-f="carta">
+  <label>Mensaje<textarea id="c-texto" required rows="5" maxlength="1000" placeholder="Ese día estabas demasiado sexi">${esc(e.texto)}</textarea></label>
+  <label>Entregar el<input type="datetime-local" id="c-entrega" required value="${esc(e.entrega||ahoraLocal(2))}"></label>
+  <div class="fila"><button class="principal">${e.id?'Guardar cambios':'Enviar paloma'}</button>${e.id?'<button type="button" data-a="cancelar">Dejar igual</button>':''}</div></form></section>
+  <section class="caja c3"><h2>Tu buzón</h2>${buzon.length?buzon.map(c=>`<div class="item"><div><b>De ${nom(c.de)}</b><br>${c.leida?`<span class="version" style="display:block;--c:var(--${c.de})">${esc(c.texto)}</span>`:'<small>Carta cerrada</small>'}</div>${c.leida?'':`<button data-a="abrir" data-id="${c.id}">Abrir</button>`}</div>`).join(''):'<p class="vacio">Todavía no ha llegado nada.</p>'}
+  <h3 style="margin-top:20px">Tus envíos</h3>${mias.length?mias.map(c=>{const ya=c.entrega<=ahora;return `<div class="item"><div>${esc(c.texto)}<br><small>${ya?'Entregada':'En camino, llega'} el ${new Date(c.entrega).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'})}</small></div>${ya?'':`<div class="fila"><button data-a="editarRec" data-id="${c.id}">Editar</button><button data-a="borrar" data-l="cartas" data-id="${c.id}">Cancelar envío</button></div>`}</div>`}).join(''):'<p class="vacio">Aún no has enviado cartas.</p>'}</section></div>`;
+},
+planes(){
+  const e=S.planes.find(p=>p.id===editar)||{};
+  return `<h1>Lo que viene</h1><p class="sub">Citas, fechas especiales y cosas que queremos hacer juntos.</p><div class="bento">
+  <section class="caja c2"><h2>${e.id?'Reprogramar':'Nuevo plan'}</h2><form data-f="plan"><label>Plan<input id="p-titulo" required maxlength="80" value="${esc(e.titulo)}" placeholder="Picnic y película"></label><label>Fecha (vacía = algún día)<input type="date" id="p-fecha" value="${esc(e.fecha)}"></label><button class="principal">Guardar plan</button></form></section>
+  <section class="caja papel c4"><h2>Nuestra lista</h2>${S.planes.length?[...S.planes].sort((a,b)=>(a.fecha||'9').localeCompare(b.fecha||'9')).map(p=>`<div class="item"><div class="${p.hecho?'hecho':''}"><b>${esc(p.titulo)}</b><br><small>${p.fecha?fecha(p.fecha):'Algún día'}</small></div><div class="fila"><button data-a="hecho" data-id="${p.id}">${p.hecho?'Volver a pendiente':'¡Hecho!'}</button><button data-a="editarRec" data-id="${p.id}">Cambiar</button><button data-a="borrar" data-l="planes" data-id="${p.id}">Borrar</button></div></div>`).join(''):'<p class="sub">La lista está vacía. Anota la primera cita que quieran repetir.</p>'}</section></div>`;
+},
+mundos(){
+  const mundo=q=>{const p=S.p[q],mio=q===S.soy;return `<section class="caja c3" style="border-top:6px solid var(--${q})"><h2>El mundo de ${nom(q)}</h2>
+  <div class="stickers">${p.stickers.map(s=>`<img src="${esc(s)}" alt="Adorno de ${nom(q)}">`).join('')}</div>
+  <div class="chips">${p.gustos.map((g,i)=>`<span class="chip" style="--c:var(--${q})">${esc(g)}</span>`).join('')||'<span class="sub">Sin gustos todavía.</span>'}</div>
+  <form data-f="gusto" data-q="${q}"><label>${mio?'Algo que me gusta':'Algo que descubrí que le gusta'}<input id="g-${q}" required maxlength="40" placeholder="Comida, canción, lugar..."></label><button>Añadir</button></form>
+  ${mio?`<form data-f="perfil"><label>Mi nombre o apodo<input id="m-nombre" required maxlength="18" value="${esc(p.nombre)}"></label><label>Mi color<input type="color" id="m-color" value="${esc(p.color)}"></label><label>Subir adorno o sticker<input type="file" id="m-sticker" accept="image/*"></label><button class="principal">Guardar mi mundo</button></form>`:''}</section>`};
+  return `<h1>Dos mundos</h1><p class="sub">Cambia arriba quién eres para decorar el otro planeta. Aquí puede ir todo Snoopy que quiera subir.</p><div class="bento">${mundo('yo')}${mundo('el')}</div>`;
+}};
+let ruta='';
+function pintar(){
+  ruta=(location.hash.slice(1) in vistas)?location.hash.slice(1):'inicio';
+  document.documentElement.style.setProperty('--yo',S.p.yo.color);
+  document.documentElement.style.setProperty('--el',S.p.el.color);
+  document.querySelectorAll('[data-a=soy]').forEach(b=>{b.textContent=S.p[b.dataset.q].nombre;b.setAttribute('aria-pressed',b.dataset.q===S.soy)});
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+ruta?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#vista').innerHTML=vistas[ruta]();
+  for(const [id,v] of Object.entries(drafts)){const el=document.getElementById(id);if(el&&el.type!=='file')el.value=v}
+}
+function limpiar(){for(const k in drafts)delete drafts[k]}
+// Reduce la foto antes de guardarla
+const leerFoto=(file,max=900)=>new Promise((ok,no)=>{if(!file)return ok('');const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.78))};img.onerror=()=>no();img.src=u});
+const val=id=>document.getElementById(id).value.trim();
+addEventListener('input',e=>{if(e.target.id&&e.target.type!=='file')drafts[e.target.id]=e.target.value});
+addEventListener('change',e=>{if(e.target.id==='inicio'){S.inicio=e.target.value;limpiar();guardar();pintar()}});
+addEventListener('submit',async ev=>{
+  ev.preventDefault();const f=ev.target,t=f.dataset.f;
+  try{
+    if(t==='rec'){const foto=await leerFoto($('#r-foto').files[0]);let r=S.rec.find(x=>x.id===editar);if(!r){r={id:Date.now(),foto:'',yo:'',el:''};S.rec.push(r)}
+      Object.assign(r,{titulo:val('r-titulo'),precision:val('r-prec'),fecha:val('r-prec')==='olvidada'?'':val('r-fecha'),ej:false});r[S.soy]=val('r-texto');if(foto)r.foto=foto;avisar('Recuerdo guardado')}
+    if(t==='carta'){let c=S.cartas.find(x=>x.id===editar);if(!c){c={id:Date.now(),de:S.soy,para:S.soy==='yo'?'el':'yo',leida:false};S.cartas.push(c);volar()}
+      c.texto=val('c-texto');c.entrega=val('c-entrega');avisar('La paloma guarda tu carta hasta la hora elegida')}
+    if(t==='plan'){let p=S.planes.find(x=>x.id===editar);if(!p){p={id:Date.now(),hecho:false};S.planes.push(p)}p.titulo=val('p-titulo');p.fecha=val('p-fecha');avisar('Plan guardado')}
+    if(t==='gusto'){S.p[f.dataset.q].gustos.push(val('g-'+f.dataset.q))}
+    if(t==='perfil'){const p=S.p[S.soy],s=await leerFoto($('#m-sticker').files[0],240);p.nombre=val('m-nombre')||p.nombre;p.color=val('m-color');if(s)p.stickers.push(s);avisar('Tu mundo cambió')}
+  }catch(e){return avisar('No pude leer esa imagen. Prueba con JPG o PNG')}
+  editar=null;limpiar();guardar();pintar();
+});
+addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=+b.dataset.id;
+  if(a==='soy'){S.soy=b.dataset.q;editar=null;limpiar()}
+  if(a==='mimo'){volar();return avisar(`${S.p[S.soy].nombre} envió ${b.dataset.t} (demostración)`)}
+  if(a==='editarRec'){editar=id;limpiar();pintar();return scrollTo({top:0,behavior:'smooth'})}
+  if(a==='cancelar'){editar=null;limpiar()}
+  if(a==='borrar'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para confirmar';return}S[b.dataset.l]=S[b.dataset.l].filter(x=>x.id!==id);editar=null}
+  if(a==='abrir'){S.cartas.find(c=>c.id===id).leida=true}
+  if(a==='hecho'){const p=S.planes.find(x=>x.id===id);p.hecho=!p.hecho}
+  guardar();pintar();
+});
+addEventListener('hashchange',()=>{editar=null;limpiar();pintar();scrollTo(0,0)});
+// Aviso cuando llega una carta programada mientras la página está abierta
+const vistasYa=new Set(S.cartas.filter(c=>c.entrega<=ahoraLocal(0)).map(c=>c.id));
+setInterval(()=>{const n=S.cartas.find(c=>c.para===S.soy&&c.entrega<=ahoraLocal(0)&&!c.leida&&!vistasYa.has(c.id));if(n){vistasYa.add(n.id);volar();avisar('Llegó una carta para '+S.p[S.soy].nombre);if(!document.activeElement.closest('form'))pintar()}},5000);
+// Cielo
+const c=$('#cielo'),x=c.getContext('2d');let est=[];const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function medir(){c.width=innerWidth;c.height=innerHeight;est=Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.3,f:Math.random()*6}))}
+function cielo(t){x.clearRect(0,0,c.width,c.height);for(const s of est){x.globalAlpha=.25+.55*Math.abs(Math.sin(t/1400+s.f));x.fillStyle='#f6efe0';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}if(!quieto)requestAnimationFrame(cielo)}
+addEventListener('resize',()=>{medir();if(quieto)cielo(0)});medir();cielo(0);pintar();
+</script>
+</body>
+</html>
