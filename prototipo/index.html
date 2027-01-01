@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Órbita, nuestro universo</title>
-<meta name="claude:search" content="Prototipo de un universo digital privado para dos personas: tres planetas personalizables, diario de recuerdos con dos versiones de cada escena, cartas programadas con paloma mensajera, planes y lista de deseos. Estilo nocturno con papel y colores elegidos por cada persona.">
+<meta name="claude:search" content="Mundo nevado con aurora boreal e isla 3D interactiva. Prototipo de un universo digital privado para dos personas: tres planetas personalizables, diario de recuerdos con dos versiones de cada escena, cartas programadas con paloma mensajera, planes y lista de deseos. Estilo nocturno con papel y colores elegidos por cada persona.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Figtree:wght@400;500;700&family=Fraunces:opsz,wght,SOFT@9..144,400..800,100&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@
   /* Idea: cielo nocturno + recuerdos de papel; dos planetas y uno compartido en el centro */
   color-scheme:dark;
   --noche:#111a2d;--noche2:#1a2742;--linea:#ffffff1f;--texto:#f6efe0;--suave:#b9c2d8;
-  --papel:#f4ecd9;--tinta:#1d2438;--yo:#ff9b54;--el:#7fd1c0;--nos:#ffd166;
+  --papel:#f4ecd9;--tinta:#1d2438;--yo:#b58cff;--el:#8ecbff;--nos:#6ee7a8;
   --display:"Fraunces",Georgia,serif;--cuerpo:"Figtree",system-ui,sans-serif;--mano:"Caveat",cursive;
   --sombra:0 1px 2px #0004,0 8px 16px #0003,0 24px 48px #0003;
 }
@@ -87,9 +87,11 @@ input[type=color]{padding:4px;width:64px}
 .pin{position:absolute;translate:-50% -100%;background:var(--nos);color:var(--tinta);font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:12px 12px 12px 2px;pointer-events:none;max-width:45%}
 .libro{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:20px 4px}.libro>*{flex:0 0 min(86%,340px);scroll-snap-align:center;min-width:0}
 </style>
+<link rel="stylesheet" href="magia.css">
 </head>
 <body>
 <canvas id="cielo" aria-hidden="true"></canvas>
+<canvas id="nieve" aria-hidden="true"></canvas>
 <div id="aviso" role="status" aria-live="polite"></div>
 <svg id="paloma" viewBox="0 0 120 80" aria-hidden="true"><path fill="#f6efe0" d="M10 44q24-6 40 2 14-22 36-20 14 1 18 12l12 4-12 3q-8 24-44 20-24-3-32-12l-22 6 10-12z"/><path class="ala" fill="#b9c2d8" d="M48 42Q56 6 86 6 76 22 76 44z"/><circle cx="92" cy="35" r="2.5" fill="#111a2d"/><rect x="62" y="58" width="24" height="16" rx="2" fill="#ffd166"/><path d="M62 59l12 9 12-9" fill="none" stroke="#1d2438" stroke-width="2"/></svg>
 <main>
@@ -110,14 +112,17 @@ const KEY='orbita-v1';
 const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const ahoraLocal=m=>{const d=new Date(Date.now()+m*6e4);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const base={soy:'yo',inicio:'',p:{
-  yo:{nombre:'Yo',color:'#ff9b54',gustos:[],stickers:[]},
-  el:{nombre:'Él',color:'#7fd1c0',gustos:['Snoopy'],stickers:[]}},
+  yo:{nombre:'Yo',color:'#b58cff',gustos:[],stickers:[]},
+  el:{nombre:'Él',color:'#8ecbff',gustos:['🐶 Snoopy'],stickers:[]}},
  rec:[
   {id:1,ej:true,titulo:'Nuestro primer abrazo',fecha:'',precision:'olvidada',foto:'',yo:'No sabemos el día exacto, pero sí que pasó.',el:''},
   {id:2,ej:true,titulo:'La guerra de besos',fecha:'',precision:'olvidada',foto:'',yo:'',el:''}],
  cartas:[],planes:[]};
 let S=base;
 try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.p)S={...base,...g}}catch(e){}
+// quien ya tenía los colores anteriores pasa a los nuevos
+if(S.p.yo.color==='#ff9b54')S.p.yo.color='#b58cff';
+if(S.p.el.color==='#7fd1c0')S.p.el.color='#8ecbff';
 let editar=null;
 const FORM={},CLICK={}; // las secciones extra (extras.js) se registran aquí
 const drafts=window.claude?.hot?.data?.drafts||{};
@@ -242,12 +247,12 @@ addEventListener('hashchange',()=>{editar=null;limpiar();pintar();scrollTo(0,0)}
 // Aviso cuando llega una carta programada mientras la página está abierta
 const vistasYa=new Set(S.cartas.filter(c=>c.entrega<=ahoraLocal(0)).map(c=>c.id));
 setInterval(()=>{const n=S.cartas.find(c=>c.para===S.soy&&c.entrega<=ahoraLocal(0)&&!c.leida&&!vistasYa.has(c.id));if(n){vistasYa.add(n.id);volar();avisar('Llegó una carta para '+S.p[S.soy].nombre);if(!document.activeElement.closest('form'))pintar()}},5000);
-// Cielo
-const c=$('#cielo'),x=c.getContext('2d');let est=[];const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function medir(){c.width=innerWidth;c.height=innerHeight;est=Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.3,f:Math.random()*6}))}
-function cielo(t){x.clearRect(0,0,c.width,c.height);for(const s of est){x.globalAlpha=.25+.55*Math.abs(Math.sin(t/1400+s.f));x.fillStyle='#f6efe0';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}if(!quieto)requestAnimationFrame(cielo)}
-addEventListener('resize',()=>{medir();if(quieto)cielo(0)});medir();cielo(0);pintar();
+pintar();
 </script>
 <script src="extras.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="escena.js"></script>
+<script src="isla.js"></script>
+<script src="magia.js"></script>
 </body>
 </html>
