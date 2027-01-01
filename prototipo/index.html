@@ -79,6 +79,13 @@ input[type=color]{padding:4px;width:64px}
 @keyframes aletea{to{transform:scaleY(-.5)}}
 .vacio{color:var(--suave);padding:12px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.marca{display:flex;align-items:center;gap:10px}.marca input{width:22px;min-height:22px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:20px}
+.menu a{display:block;padding:18px;border-radius:22px;border:1px solid var(--linea);background:#ffffff10;color:inherit;text-decoration:none;box-shadow:var(--sombra)}
+.menu b{display:block;font:700 1.15rem var(--display)}.menu small{color:var(--suave)}
+.mapa{position:relative;aspect-ratio:4/3;margin-top:12px;border-radius:18px;cursor:crosshair;overflow:hidden;background:radial-gradient(ellipse at 25% 30%,#7fd1c055 0 18%,transparent 19%),radial-gradient(ellipse at 70% 65%,#ffd16644 0 24%,transparent 25%),repeating-linear-gradient(0deg,transparent 0 39px,#ffffff14 40px),repeating-linear-gradient(90deg,transparent 0 39px,#ffffff14 40px),var(--noche2)}
+.pin{position:absolute;translate:-50% -100%;background:var(--nos);color:var(--tinta);font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:12px 12px 12px 2px;pointer-events:none;max-width:45%}
+.libro{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:20px 4px}.libro>*{flex:0 0 min(86%,340px);scroll-snap-align:center;min-width:0}
 </style>
 </head>
 <body>
@@ -96,7 +103,7 @@ input[type=color]{padding:4px;width:64px}
   <div id="vista"></div>
 </main>
 <nav aria-label="Secciones">
-  <a href="#inicio">Inicio</a><a href="#recuerdos">Recuerdos</a><a href="#cartas">Cartas</a><a href="#planes">Planes</a><a href="#mundos">Mundos</a>
+  <a href="#inicio">Inicio</a><a href="#meses">Meses</a><a href="#recuerdos">Recuerdos</a><a href="#cartas">Cartas</a><a href="#mas">Más</a>
 </nav>
 <script>
 const KEY='orbita-v1';
@@ -112,6 +119,7 @@ const base={soy:'yo',inicio:'',p:{
 let S=base;
 try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.p)S={...base,...g}}catch(e){}
 let editar=null;
+const FORM={},CLICK={}; // las secciones extra (extras.js) se registran aquí
 const drafts=window.claude?.hot?.data?.drafts||{};
 window.claude?.hot?.snapshot?.(()=>({drafts}));
 const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){avisar('No hay espacio: prueba con una foto más pequeña')}};
@@ -125,15 +133,16 @@ const fecha=f=>new Date(f.length<11?f+'T12:00':f).toLocaleDateString('es',{day:'
 const cuando=r=>!r.fecha?'No recordamos cuándo':(r.precision==='aprox'?'Más o menos el ':'')+fecha(r.fecha);
 
 function polaroid(r){
-  const v=q=>r[q]?`<div class="version" style="--c:var(--${q})"><b>Así lo vivió ${nom(q)}</b>${esc(r[q])}</div>`:'';
+  const v=q=>!r[q]?'':(q!==S.soy&&!r[S.soy])?`<div class="version" style="--c:var(--${q})"><b>${nom(q)} ya contó su versión</b>Se abre cuando escribas la tuya.</div>`:`<div class="version" style="--c:var(--${q})"><b>Así lo vivió ${nom(q)}</b>${esc(r[q])}</div>`;
   return `<article class="polaroid">${r.foto?`<img src="${esc(r.foto)}" alt="${esc(r.titulo)}">`:`<div class="sin-foto">${esc(r.titulo)}</div>`}
-  <h3 style="margin-top:10px">${esc(r.titulo)}</h3><small>${cuando(r)}${r.ej?' (ejemplo)':''}</small>${v('yo')}${v('el')}
+  <h3 style="margin-top:10px">${esc(r.titulo)}</h3><small>${cuando(r)}${r.ej?' (ejemplo)':''}</small>${r.cancion?`<div><small>Suena: ${esc(r.cancion)}</small></div>`:''}${v('yo')}${v('el')}
   <div class="fila"><button data-a="editarRec" data-id="${r.id}">${r[S.soy]?'Editar':'Contar mi versión'}</button></div></article>`;
 }
+let extraInicio=()=>'';
 const vistas={
 inicio(){
   const dias=S.inicio?Math.floor((new Date(hoy())-new Date(S.inicio))/864e5):null;
-  const r=S.rec.length?S.rec[Math.floor(Math.random()*S.rec.length)]:null;
+  const pool=S.rec.filter(x=>x.sorpresa!==false),r=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
   const prox=S.planes.filter(p=>p.fecha>=hoy()&&!p.hecho).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];
   const llegadas=S.cartas.filter(c=>c.para===S.soy&&c.entrega<=ahoraLocal(0)&&!c.leida).length;
   return `<h1>Nuestro pequeño universo</h1><p class="sub">Toca un planeta para visitarlo. El del centro es de los dos.</p>
@@ -141,7 +150,7 @@ inicio(){
    <a class="planeta" href="#mundos" style="--c:var(--yo);left:17%;top:36%;width:96px;height:96px">${nom('yo')}</a>
    <a class="planeta" href="#recuerdos" style="--c:var(--nos);left:50%;top:52%;width:138px;height:138px;animation-delay:-2s;font-size:1.25rem">Nosotros</a>
    <a class="planeta" href="#mundos" style="--c:var(--el);left:83%;top:70%;width:96px;height:96px;animation-delay:-4s">${nom('el')}</a></div>
-  <div class="bento">
+  <div class="bento">${extraInicio()}
    <section class="caja c2"><h3>Juntos</h3>${dias===null?'<p class="sub">¿Desde qué día?</p>':`<div class="contador">${dias}</div><p class="sub">días</p>`}<label>Fecha de inicio<input type="date" id="inicio" max="${hoy()}" value="${esc(S.inicio)}"></label></section>
    <section class="caja papel c4"><h3>Sorpresa de hoy</h3>${r?`<p style="font:700 1.9rem var(--mano)">${esc(r.titulo)}</p><p class="sub">${cuando(r)}</p><a href="#recuerdos" style="color:inherit;font-weight:700">Abrir recuerdo</a>`:'<p class="sub">Aún no hay recuerdos.</p>'}</section>
    <section class="caja c3"><h3>Para ${nom(S.soy)}</h3><p class="sub">${llegadas?`Llegaron ${llegadas} cartas sin abrir.`:'Nada nuevo en el buzón.'}</p><div class="fila" style="margin-top:12px"><button data-a="mimo" data-t="un beso">Mandar beso</button><button data-a="mimo" data-t="un abrazo">Mandar abrazo</button></div></section>
@@ -157,6 +166,8 @@ recuerdos(){
   <label>Fecha<input type="date" id="r-fecha" value="${esc(e.fecha)}"></label>
   <label>Cómo lo viví (${nom(S.soy)})<textarea id="r-texto" rows="3" maxlength="600">${esc(e[S.soy])}</textarea></label>
   <label>Foto (opcional)<input type="file" id="r-foto" accept="image/*"></label>
+  <label>Canción de este momento<input id="r-cancion" maxlength="80" value="${esc(e.cancion)}"></label>
+  <label class="marca"><input type="checkbox" id="r-sorpresa"${e.sorpresa===false?'':' checked'}>Puede aparecer como sorpresa</label>
   <div class="fila"><button class="principal">Guardar recuerdo</button>${e.id?'<button type="button" data-a="cancelar">Cancelar</button><button type="button" data-a="borrar" data-l="rec" data-id="'+e.id+'">Borrar</button>':''}</div></form></section>
   <div class="recuerdos">${[...S.rec].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).map(polaroid).join('')}</div>`;
 },
@@ -204,8 +215,9 @@ addEventListener('change',e=>{if(e.target.id==='inicio'){S.inicio=e.target.value
 addEventListener('submit',async ev=>{
   ev.preventDefault();const f=ev.target,t=f.dataset.f;
   try{
+    if(FORM[t]&&await FORM[t](f)===false)return;
     if(t==='rec'){const foto=await leerFoto($('#r-foto').files[0]);let r=S.rec.find(x=>x.id===editar);if(!r){r={id:Date.now(),foto:'',yo:'',el:''};S.rec.push(r)}
-      Object.assign(r,{titulo:val('r-titulo'),precision:val('r-prec'),fecha:val('r-prec')==='olvidada'?'':val('r-fecha'),ej:false});r[S.soy]=val('r-texto');if(foto)r.foto=foto;avisar('Recuerdo guardado')}
+      Object.assign(r,{titulo:val('r-titulo'),precision:val('r-prec'),fecha:val('r-prec')==='olvidada'?'':val('r-fecha'),ej:false});r[S.soy]=val('r-texto');r.cancion=val('r-cancion');r.sorpresa=$('#r-sorpresa').checked;if(foto)r.foto=foto;avisar('Recuerdo guardado')}
     if(t==='carta'){let c=S.cartas.find(x=>x.id===editar);if(!c){c={id:Date.now(),de:S.soy,para:S.soy==='yo'?'el':'yo',leida:false};S.cartas.push(c);volar()}
       c.texto=val('c-texto');c.entrega=val('c-entrega');avisar('La paloma guarda tu carta hasta la hora elegida')}
     if(t==='plan'){let p=S.planes.find(x=>x.id===editar);if(!p){p={id:Date.now(),hecho:false};S.planes.push(p)}p.titulo=val('p-titulo');p.fecha=val('p-fecha');avisar('Plan guardado')}
@@ -223,6 +235,7 @@ addEventListener('click',ev=>{
   if(a==='borrar'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para confirmar';return}S[b.dataset.l]=S[b.dataset.l].filter(x=>x.id!==id);editar=null}
   if(a==='abrir'){S.cartas.find(c=>c.id===id).leida=true}
   if(a==='hecho'){const p=S.planes.find(x=>x.id===id);p.hecho=!p.hecho}
+  if(CLICK[a]?.(b,id)===false)return;
   guardar();pintar();
 });
 addEventListener('hashchange',()=>{editar=null;limpiar();pintar();scrollTo(0,0)});
@@ -235,5 +248,6 @@ function medir(){c.width=innerWidth;c.height=innerHeight;est=Array.from({length:
 function cielo(t){x.clearRect(0,0,c.width,c.height);for(const s of est){x.globalAlpha=.25+.55*Math.abs(Math.sin(t/1400+s.f));x.fillStyle='#f6efe0';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}if(!quieto)requestAnimationFrame(cielo)}
 addEventListener('resize',()=>{medir();if(quieto)cielo(0)});medir();cielo(0);pintar();
 </script>
+<script src="extras.js"></script>
 </body>
 </html>

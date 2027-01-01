@@ -46,6 +46,11 @@ Precios y funciones según comparativas de 2026 ([Closer](https://closerlabs.app
 13. **Mis límites y mi consentimiento:** cada quien decide qué fotos se muestran como sorpresa y puede ocultar las suyas.
 14. **Botón de respaldo y salida:** exportar o borrar lo propio, pase lo que pase.
 
+## Meses
+Un capítulo por cada mes cumplido: dedicatoria de cada uno, portada y los recuerdos con fecha de ese mes.
+
+Todas las funciones extra de arriba ya tienen una primera versión en el prototipo. El anuario se ve en pantalla (aún no se exporta) y el respaldo se copia como texto.
+
 ## Arquitectura
 Next.js + TypeScript + Tailwind (PWA), Supabase (Auth con 2 cuentas y registro cerrado, Postgres con seguridad por filas, Storage privado, Realtime, Cron y Edge Functions para Web Push), alojado en Vercel. Animación con Motion; Three.js solo donde aporte.
 
